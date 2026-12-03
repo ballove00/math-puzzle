@@ -205,7 +205,7 @@
             align-content: center;
             width: 100%;
             height: 100%;
-            padding: 4px;
+            padding: 3px;
             box-sizing: border-box;
             line-height: 1.15;
         }
@@ -236,15 +236,16 @@
         }
 
         .red-answer-box {
-            border: 2px solid #ef4444;
+            border: 2.2px solid #ef4444;
             background-color: #ffffff;
-            border-radius: 5px;
+            border-radius: 6px;
             box-sizing: border-box;
             display: flex;
             align-items: center;
             justify-content: center;
             line-height: 1;
             overflow: hidden;
+            flex-shrink: 0;
         }
 
         .dotted-trace-text,
@@ -351,7 +352,7 @@
         .btn-hotpink-shuffle {
             background-color: #ff1493;
             color: #ffffff;
-            font-size: 1.125rem; /* 150% 확대 */
+            font-size: 1.125rem;
             line-height: 1.3;
             padding: 0.75rem 1.25rem;
             border-radius: 0.875rem;
@@ -628,20 +629,40 @@
                         </div>
                     </div>
 
-                    <!-- 구체물 개수 세기: 내 구체물 이미지 붙여넣기(기본값) · 직접 업로드 및 이모지 선택 -->
-                    <div id="matchConcreteOptions" class="hidden border-t border-indigo-200 pt-2 space-y-2">
+                    <!-- 구체물 개수 세기 전용 옵션 (숫자 쓰기 칸 + 크기 조절 + 이미지 붙여넣기/업로드 + 이모지) -->
+                    <div id="matchConcreteOptions" class="hidden border-t border-indigo-200 pt-2 space-y-2.5">
+                        <!-- 구체물 숫자 쓰기 칸(빨간 네모) 표시 및 크기 조절 -->
+                        <div class="bg-rose-50/90 border border-rose-200 rounded-lg p-2.5 space-y-2">
+                            <label class="flex items-center gap-2 text-xs font-bold text-rose-950 cursor-pointer">
+                                <input type="checkbox" id="concreteShowAnswerBox" checked onchange="onConcreteAnswerBoxToggle()" class="rounded text-rose-600 w-3.5 h-3.5">
+                                <span>🟥 구체물 숫자 쓰기 칸 (빨간 네모) 표시</span>
+                            </label>
+
+                            <div id="concreteAnswerBoxScaleWrapper" class="pt-1 border-t border-rose-200/80">
+                                <div class="flex items-center justify-between text-xs font-bold text-rose-900 mb-1">
+                                    <span>📐 숫자 쓰기 칸 크기 조절</span>
+                                    <span id="concreteBoxScaleLabel" class="bg-rose-600 text-white text-[11px] px-2 py-0.5 rounded-full">100%</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="adjustConcreteBoxScale(-10)" class="w-7 h-7 bg-white border border-rose-300 hover:bg-rose-100 rounded-lg font-black text-rose-800 flex items-center justify-center shadow-xs">-</button>
+                                    <input type="range" id="concreteBoxScale" min="50" max="180" step="10" value="100" oninput="onConcreteBoxScaleChange(this.value)" class="flex-1 accent-rose-600 cursor-pointer">
+                                    <button type="button" onclick="adjustConcreteBoxScale(10)" class="w-7 h-7 bg-white border border-rose-300 hover:bg-rose-100 rounded-lg font-black text-rose-800 flex items-center justify-center shadow-xs">+</button>
+                                    <button type="button" onclick="onConcreteBoxScaleChange(100)" class="text-[11px] bg-white border border-rose-200 hover:bg-rose-100 text-rose-700 px-2 py-1 rounded-lg font-bold">초기화</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 내 구체물 이미지 (붙여넣기 기본 · 직접 업로드) -->
                         <div class="bg-white border border-indigo-200 rounded-lg p-2.5 space-y-2">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-bold text-indigo-950">🖼️ 내 구체물 이미지 (붙여넣기 · 업로드)</span>
                             </div>
 
-                            <!-- 붙여넣기(기본) / 직접 업로드 전환 탭 -->
                             <div class="flex border-b border-gray-200 text-[11px] font-bold">
                                 <button type="button" id="concreteTabBtnPaste" onclick="switchConcreteImageTab('paste')" class="flex-1 py-1.5 border-b-2 border-teal-600 text-teal-700 transition">📋 붙여넣기 (기본)</button>
                                 <button type="button" id="concreteTabBtnUpload" onclick="switchConcreteImageTab('upload')" class="flex-1 py-1.5 border-b-2 border-transparent text-gray-500 hover:text-gray-700 transition">📁 직접 업로드</button>
                             </div>
 
-                            <!-- 구체물 탭 1 (기본값): 붙여넣기 -->
                             <div id="concreteTabPanelPaste" class="space-y-1.5">
                                 <div id="concretePasteDropZone" tabindex="0" onclick="this.focus()"
                                     class="flex flex-col items-center justify-center w-full py-2.5 px-2 border-2 border-dashed border-teal-400 bg-teal-50/50 rounded-lg cursor-pointer hover:bg-teal-50 focus:outline-none focus:ring-2 focus:ring-teal-500 transition text-center">
@@ -655,7 +676,6 @@
                                 <div id="concretePasteFeedback" class="text-[11px] hidden"></div>
                             </div>
 
-                            <!-- 구체물 탭 2: 직접 업로드 -->
                             <div id="concreteTabPanelUpload" class="hidden">
                                 <label class="flex flex-col items-center justify-center w-full py-2.5 px-2 border-2 border-dashed border-indigo-300 bg-indigo-50/30 rounded-lg cursor-pointer hover:bg-indigo-50 transition text-center">
                                     <span class="text-[11px] font-bold text-indigo-800">📁 클릭하여 컴퓨터/태블릿에서 이미지 선택</span>
@@ -664,7 +684,6 @@
                                 </label>
                             </div>
 
-                            <!-- 현재 적용 중인 내 구체물 이미지 미리보기 및 해제 -->
                             <div id="customConcretePreviewBox" class="hidden flex items-center justify-between bg-emerald-50/80 border border-emerald-200 rounded-md px-2.5 py-1.5">
                                 <div class="flex items-center gap-2 min-w-0">
                                     <img id="customConcretePreviewImg" src="" alt="적용된 구체물" class="w-8 h-8 object-contain bg-white border border-emerald-200 rounded p-0.5 shrink-0">
@@ -728,17 +747,51 @@
                 </label>
             </div>
 
-            <!-- 사칙연산 문제 글자 크기 조절 -->
-            <div id="arithFontScaleBox" class="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 mb-2.5">
-                <div class="flex items-center justify-between text-xs font-bold text-gray-800 mb-1.5">
-                    <span>🔍 사칙연산 문제 글자 크기 조절</span>
-                    <span id="arithFontScaleLabel" class="bg-indigo-600 text-white text-[11px] px-2 py-0.5 rounded-full">100%</span>
+            <!-- 곱셈구구단 선택 패널 (곱셈 체크 시 활성화) -->
+            <div id="mulDanOptionBox" class="hidden bg-purple-50/90 border border-purple-200 rounded-lg p-2.5 mb-2.5 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-purple-950">✖️ 곱셈구구단 선택 (복수 선택 가능)</span>
+                    <div class="flex items-center gap-1">
+                        <button type="button" onclick="selectAllMulDans()" class="text-[10px] bg-purple-600 hover:bg-purple-700 text-white font-bold px-2 py-0.5 rounded transition">전체(2~9단)</button>
+                        <button type="button" onclick="resetMulDans()" class="text-[10px] bg-white border border-purple-300 hover:bg-purple-100 text-purple-800 font-bold px-2 py-0.5 rounded transition">2단만</button>
+                    </div>
                 </div>
-                <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="adjustArithFontScale(-10)" class="w-7 h-7 bg-white border border-gray-300 hover:bg-gray-100 rounded-lg font-black text-gray-800 flex items-center justify-center shadow-xs">-</button>
-                    <input type="range" id="arithFontScale" min="60" max="180" step="10" value="100" oninput="onArithFontScaleChange(this.value)" class="flex-1 accent-indigo-600 cursor-pointer">
-                    <button type="button" onclick="adjustArithFontScale(10)" class="w-7 h-7 bg-white border border-gray-300 hover:bg-gray-100 rounded-lg font-black text-gray-800 flex items-center justify-center shadow-xs">+</button>
-                    <button type="button" onclick="onArithFontScaleChange(100)" class="text-[11px] bg-white border border-gray-200 hover:bg-gray-100 text-gray-700 px-2 py-1 rounded-lg font-bold">초기화</button>
+                <div id="mulDanButtonsGrid" class="grid grid-cols-5 gap-1">
+                    <!-- JS로 1단~9단 버튼 렌더링 -->
+                </div>
+                <label class="flex items-center gap-1.5 text-[11px] font-bold text-purple-900 cursor-pointer pt-0.5">
+                    <input type="checkbox" id="mulFixed1to9" checked onchange="regenerateProblems()" class="rounded text-purple-600 w-3.5 h-3.5">
+                    <span>곱하는 수를 구구단 기본 범위(×1 ~ ×9)로 고정</span>
+                </label>
+            </div>
+
+            <!-- 사칙연산 문제 글자 크기 및 정답 빨간 네모칸 크기 조절 -->
+            <div id="arithFontScaleBox" class="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 mb-2.5 space-y-2.5">
+                <div>
+                    <div class="flex items-center justify-between text-xs font-bold text-gray-800 mb-1">
+                        <span>🔍 사칙연산 문제 글자 크기 조절</span>
+                        <span id="arithFontScaleLabel" class="bg-indigo-600 text-white text-[11px] px-2 py-0.5 rounded-full">100%</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="adjustArithFontScale(-10)" class="w-7 h-7 bg-white border border-gray-300 hover:bg-gray-100 rounded-lg font-black text-gray-800 flex items-center justify-center shadow-xs">-</button>
+                        <input type="range" id="arithFontScale" min="60" max="180" step="10" value="100" oninput="onArithFontScaleChange(this.value)" class="flex-1 accent-indigo-600 cursor-pointer">
+                        <button type="button" onclick="adjustArithFontScale(10)" class="w-7 h-7 bg-white border border-gray-300 hover:bg-gray-100 rounded-lg font-black text-gray-800 flex items-center justify-center shadow-xs">+</button>
+                        <button type="button" onclick="onArithFontScaleChange(100)" class="text-[11px] bg-white border border-gray-200 hover:bg-gray-100 text-gray-700 px-2 py-1 rounded-lg font-bold">초기화</button>
+                    </div>
+                </div>
+
+                <!-- 빨간 테두리 정답 네모칸 크기 조절 -->
+                <div class="border-t border-gray-200 pt-2">
+                    <div class="flex items-center justify-between text-xs font-bold text-rose-800 mb-1">
+                        <span>🟥 정답 빨간 네모칸 크기 조절</span>
+                        <span id="redBoxScaleLabel" class="bg-rose-600 text-white text-[11px] px-2 py-0.5 rounded-full">100%</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="adjustRedBoxScale(-10)" class="w-7 h-7 bg-white border border-rose-300 hover:bg-rose-50 rounded-lg font-black text-rose-700 flex items-center justify-center shadow-xs">-</button>
+                        <input type="range" id="redBoxScale" min="50" max="180" step="10" value="100" oninput="onRedBoxScaleChange(this.value)" class="flex-1 accent-rose-600 cursor-pointer">
+                        <button type="button" onclick="adjustRedBoxScale(10)" class="w-7 h-7 bg-white border border-rose-300 hover:bg-rose-50 rounded-lg font-black text-rose-700 flex items-center justify-center shadow-xs">+</button>
+                        <button type="button" onclick="onRedBoxScaleChange(100)" class="text-[11px] bg-white border border-rose-200 hover:bg-rose-50 text-rose-700 px-2 py-1 rounded-lg font-bold">초기화</button>
+                    </div>
                 </div>
             </div>
 
@@ -855,10 +908,10 @@
                 </div>
             </div>
 
-            <!-- 기본 제공 고대비 일러스트 샘플 20종 -->
+            <!-- 기본 제공 고대비 일러스트 샘플 20종 (선명하고 밝은 비비드 톤) -->
             <div class="mt-3">
                 <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[11px] font-bold text-gray-600">🎨 기본 제공 고대비 일러스트 샘플 (20종):</span>
+                    <span class="text-[11px] font-bold text-gray-600">🎨 기본 제공 고대비 일러스트 (선명한 톤 20종):</span>
                     <span class="text-[10px] text-indigo-600 font-bold">클릭 시 즉시 적용</span>
                 </div>
                 <div id="sampleIllustrationGrid" class="grid grid-cols-2 gap-1.5 max-h-56 overflow-y-auto pr-1"></div>
@@ -882,26 +935,26 @@
         };
 
         const BUILTIN_SAMPLES = [
-            { id: 'apple', label: '🍎 빨간 사과', hover: 'hover:bg-red-50' },
-            { id: 'banana', label: '🍌 노란 바나나', hover: 'hover:bg-yellow-50' },
-            { id: 'strawberry', label: '🍓 상큼 딸기', hover: 'hover:bg-pink-50' },
-            { id: 'watermelon', label: '🍉 시원한 수박', hover: 'hover:bg-green-50' },
-            { id: 'icecream', label: '🍦 아이스크림', hover: 'hover:bg-pink-50' },
-            { id: 'cake', label: '🎂 생일 케이크', hover: 'hover:bg-amber-50' },
-            { id: 'puppy', label: '🐶 귀여운 강아지', hover: 'hover:bg-amber-50' },
-            { id: 'cat', label: '🐱 야옹 고양이', hover: 'hover:bg-orange-50' },
-            { id: 'rabbit', label: '🐰 깡총 토끼', hover: 'hover:bg-pink-50' },
-            { id: 'bear', label: '🐻 아기 곰돌이', hover: 'hover:bg-amber-50' },
-            { id: 'fish', label: '🐟 헤엄 물고기', hover: 'hover:bg-sky-50' },
-            { id: 'butterfly', label: '🦋 예쁜 나비', hover: 'hover:bg-purple-50' },
-            { id: 'dino', label: '🦕 아기 공룡', hover: 'hover:bg-emerald-50' },
-            { id: 'rocket', label: '🚀 우주 로켓', hover: 'hover:bg-blue-50' },
-            { id: 'car', label: '🚗 빨간 자동차', hover: 'hover:bg-red-50' },
-            { id: 'train', label: '🚂 칙칙폭폭 기차', hover: 'hover:bg-indigo-50' },
-            { id: 'star', label: '⭐ 웃는 별님', hover: 'hover:bg-yellow-50' },
-            { id: 'sun', label: '☀️ 반짝 해님', hover: 'hover:bg-orange-50' },
-            { id: 'rainbow', label: '🌈 알록달록 무지개', hover: 'hover:bg-sky-50' },
-            { id: 'house', label: '🏠 빨간 지붕 집', hover: 'hover:bg-lime-50' }
+            { id: 'apple', label: '🍎 빨간 사과', hover: 'hover:bg-yellow-100' },
+            { id: 'banana', label: '🍌 노란 바나나', hover: 'hover:bg-blue-100' },
+            { id: 'strawberry', label: '🍓 상큼 딸기', hover: 'hover:bg-emerald-100' },
+            { id: 'watermelon', label: '🍉 시원한 수박', hover: 'hover:bg-orange-100' },
+            { id: 'icecream', label: '🍦 아이스크림', hover: 'hover:bg-purple-100' },
+            { id: 'cake', label: '🎂 생일 케이크', hover: 'hover:bg-pink-100' },
+            { id: 'puppy', label: '🐶 귀여운 강아지', hover: 'hover:bg-sky-100' },
+            { id: 'cat', label: '🐱 야옹 고양이', hover: 'hover:bg-lime-100' },
+            { id: 'rabbit', label: '🐰 깡총 토끼', hover: 'hover:bg-teal-100' },
+            { id: 'bear', label: '🐻 아기 곰돌이', hover: 'hover:bg-amber-100' },
+            { id: 'fish', label: '🐟 헤엄 물고기', hover: 'hover:bg-cyan-100' },
+            { id: 'butterfly', label: '🦋 예쁜 나비', hover: 'hover:bg-orange-100' },
+            { id: 'dino', label: '🦕 아기 공룡', hover: 'hover:bg-cyan-100' },
+            { id: 'rocket', label: '🚀 우주 로켓', hover: 'hover:bg-indigo-100' },
+            { id: 'car', label: '🚗 빨간 자동차', hover: 'hover:bg-yellow-100' },
+            { id: 'train', label: '🚂 칙칙폭폭 기차', hover: 'hover:bg-green-100' },
+            { id: 'star', label: '⭐ 웃는 별님', hover: 'hover:bg-purple-100' },
+            { id: 'sun', label: '☀️ 반짝 해님', hover: 'hover:bg-blue-100' },
+            { id: 'rainbow', label: '🌈 알록달록 무지개', hover: 'hover:bg-sky-100' },
+            { id: 'house', label: '🏠 빨간 지붕 집', hover: 'hover:bg-lime-100' }
         ];
 
         const TITLE_WORD_COLORS = ['#ef4444', '#f97316', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
@@ -916,8 +969,8 @@
         let state = {
             cols: 4,
             rows: 4,
-            problems: [], // { expr, answer, correctIndex, isMatchOnly, emoji }
-            shuffledPieces: [], // { correctIndex, answer }
+            problems: [],
+            shuffledPieces: [],
             imageDataUrl: null,
             imageNaturalWidth: 1200,
             imageNaturalHeight: 1200,
@@ -929,11 +982,13 @@
             selectedSampleId: 'rocket',
             teacherMascotGender: 'male',
             customMascotDataUrl: null,
-            activePasteTarget: 'puzzle'
+            activePasteTarget: 'puzzle',
+            selectedMulDans: [2, 3, 4, 5, 6, 7, 8, 9]
         };
 
         window.onload = () => {
             initEmbeddedTeacherPortraits();
+            renderMulDanButtons();
             renderSampleButtons();
             renderEmojiPicker();
             useBuiltInSample('rocket');
@@ -948,6 +1003,79 @@
                 puzzlePasteZone.addEventListener('focus', () => { state.activePasteTarget = 'puzzle'; });
             }
         };
+
+        // =========================================================================
+        // 1. 곱셈구구단(1~9단) 선택 버튼 및 제어
+        // =========================================================================
+        function renderMulDanButtons() {
+            const grid = document.getElementById('mulDanButtonsGrid');
+            if (!grid) return;
+            const dans = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+            grid.innerHTML = dans.map(dan => {
+                const isSelected = state.selectedMulDans.includes(dan);
+                const btnClass = isSelected
+                    ? 'border-2 border-purple-600 bg-purple-600 text-white shadow-xs'
+                    : 'border border-purple-200 bg-white text-purple-900 hover:bg-purple-100';
+                return `<button type="button" onclick="toggleMulDan(${dan})" class="${btnClass} py-1 rounded-md text-xs font-black transition cursor-pointer">${dan}단</button>`;
+            }).join('');
+        }
+
+        function toggleMulDan(dan) {
+            const idx = state.selectedMulDans.indexOf(dan);
+            if (idx >= 0) {
+                if (state.selectedMulDans.length > 1) {
+                    state.selectedMulDans.splice(idx, 1);
+                }
+            } else {
+                state.selectedMulDans.push(dan);
+                state.selectedMulDans.sort((a, b) => a - b);
+            }
+            renderMulDanButtons();
+            regenerateProblems();
+        }
+
+        function selectAllMulDans() {
+            state.selectedMulDans = [2, 3, 4, 5, 6, 7, 8, 9];
+            renderMulDanButtons();
+            regenerateProblems();
+        }
+
+        function resetMulDans() {
+            state.selectedMulDans = [2];
+            renderMulDanButtons();
+            regenerateProblems();
+        }
+
+        // =========================================================================
+        // 2 & 4. 정답 빨간 네모칸 및 구체물 숫자 쓰기 칸 크기 조절
+        // =========================================================================
+        function onRedBoxScaleChange(val) {
+            const clamped = Math.max(50, Math.min(180, parseInt(val) || 100));
+            document.getElementById('redBoxScale').value = clamped;
+            document.getElementById('redBoxScaleLabel').innerText = `${clamped}%`;
+            renderWorksheet();
+        }
+
+        function adjustRedBoxScale(delta) {
+            onRedBoxScaleChange((parseInt(document.getElementById('redBoxScale').value) || 100) + delta);
+        }
+
+        function onConcreteAnswerBoxToggle() {
+            const checked = document.getElementById('concreteShowAnswerBox').checked;
+            document.getElementById('concreteAnswerBoxScaleWrapper').classList.toggle('hidden', !checked);
+            renderWorksheet();
+        }
+
+        function onConcreteBoxScaleChange(val) {
+            const clamped = Math.max(50, Math.min(180, parseInt(val) || 100));
+            document.getElementById('concreteBoxScale').value = clamped;
+            document.getElementById('concreteBoxScaleLabel').innerText = `${clamped}%`;
+            renderWorksheet();
+        }
+
+        function adjustConcreteBoxScale(delta) {
+            onConcreteBoxScaleChange((parseInt(document.getElementById('concreteBoxScale').value) || 100) + delta);
+        }
 
         // =========================================================================
         // 퍼즐 격자 / 조각 숫자 클릭 시 즉시 인라인 수정 (분실 조각 복구 지원)
@@ -1154,38 +1282,32 @@
                 if (w > 0) { ctx.strokeStyle = outline; ctx.lineWidth = w; ctx.stroke(); }
             }
 
-            // 몸통
             ctx.beginPath();
             ctx.moveTo(110, 395);
             ctx.quadraticCurveTo(120, 270, 200, 270);
             ctx.quadraticCurveTo(280, 270, 290, 395);
             fillStroke('#3b82f6', 7);
 
-            // 셔츠/넥타이
             ctx.beginPath();
             ctx.moveTo(165, 270); ctx.lineTo(235, 270); ctx.lineTo(200, 335); ctx.closePath();
             fillStroke('#facc15', 6);
 
-            // 뒷머리 (여자 선생님)
             if (gender === 'female') {
                 ctx.beginPath();
                 ctx.arc(200, 175, 118, 0, Math.PI * 2);
                 fillStroke('#78350f', 7);
             }
 
-            // 얼굴
             ctx.beginPath();
             ctx.arc(200, 175, 92, 0, Math.PI * 2);
             fillStroke('#fde0cc', 7);
 
-            // 앞머리
             ctx.beginPath();
             ctx.arc(200, 165, 94, Math.PI * 1.05, Math.PI * 1.95);
             ctx.quadraticCurveTo(240, 130, 200, 125);
             ctx.quadraticCurveTo(160, 130, 108, 150);
             fillStroke('#78350f', 7);
 
-            // 눈 & 안경(남자)
             ctx.fillStyle = outline;
             ctx.beginPath(); ctx.arc(168, 178, 8, 0, Math.PI * 2); ctx.arc(232, 178, 8, 0, Math.PI * 2); ctx.fill();
             if (gender === 'male') {
@@ -1195,7 +1317,6 @@
                 ctx.beginPath(); ctx.moveTo(190, 176); ctx.lineTo(210, 176); ctx.stroke();
             }
 
-            // 볼터치 & 미소
             ctx.fillStyle = 'rgba(248, 113, 113, 0.5)';
             ctx.beginPath(); ctx.arc(146, 198, 11, 0, Math.PI * 2); ctx.arc(254, 198, 11, 0, Math.PI * 2); ctx.fill();
             ctx.beginPath(); ctx.arc(200, 205, 22, 0.15 * Math.PI, 0.85 * Math.PI);
@@ -1476,9 +1597,9 @@
             container.innerHTML = BUILTIN_SAMPLES.map(s => {
                 const isSelected = state.selectedSampleId === s.id;
                 const activeClass = isSelected
-                    ? 'border-indigo-600 bg-indigo-50 text-indigo-800 ring-1 ring-indigo-500'
-                    : `border-gray-200 bg-white text-gray-800 ${s.hover}`;
-                return `<button type="button" onclick="useBuiltInSample('${s.id}')" class="border rounded-lg py-1.5 px-2 text-xs font-bold text-left truncate transition ${activeClass}">${s.label}</button>`;
+                    ? 'border-2 border-indigo-600 bg-indigo-50 text-indigo-800 ring-1 ring-indigo-500'
+                    : `border border-gray-200 bg-white text-gray-800 ${s.hover}`;
+                return `<button type="button" onclick="useBuiltInSample('${s.id}')" class="rounded-lg py-1.5 px-2 text-xs font-bold text-left truncate transition ${activeClass}">${s.label}</button>`;
             }).join('');
         }
 
@@ -1808,6 +1929,7 @@
         function onOpChange(changedCheckbox) {
             const allChecks = Array.from(document.querySelectorAll('.op-check'));
             const matchCheck = document.querySelector('.op-check[value="match"]');
+            const mulCheck = document.querySelector('.op-check[value="*"]');
             const arithChecks = allChecks.filter(cb => cb.value !== 'match');
 
             if (changedCheckbox.value === 'match' && changedCheckbox.checked) {
@@ -1819,13 +1941,17 @@
 
             const matchTraceBox = document.getElementById('matchTraceOptionBox');
             const arithScaleBox = document.getElementById('arithFontScaleBox');
+            const mulDanBox = document.getElementById('mulDanOptionBox');
+
             if (matchCheck.checked) {
                 matchTraceBox.classList.remove('hidden');
                 arithScaleBox.classList.add('hidden');
+                mulDanBox.classList.add('hidden');
                 if (state.matchDisplayType === 'concrete') state.activePasteTarget = 'concrete';
             } else {
                 matchTraceBox.classList.add('hidden');
                 arithScaleBox.classList.remove('hidden');
+                mulDanBox.classList.toggle('hidden', !mulCheck.checked);
                 state.activePasteTarget = 'puzzle';
             }
             regenerateProblems();
@@ -1837,6 +1963,12 @@
             if (ops.length === 0) {
                 ops.push('+');
                 document.querySelector('.op-check[value="+"]').checked = true;
+            }
+
+            const mulCheck = document.querySelector('.op-check[value="*"]');
+            const mulDanBox = document.getElementById('mulDanOptionBox');
+            if (mulDanBox) {
+                mulDanBox.classList.toggle('hidden', !(mulCheck && mulCheck.checked));
             }
 
             const allowDuplicates = document.getElementById('allowDuplicateAnswers').checked;
@@ -1855,6 +1987,8 @@
             const availableRangeCount = max - min + 1;
             const isMatchMode = ops.length === 1 && ops[0] === 'match';
             const isConcreteCountMode = isMatchMode && state.matchDisplayType === 'concrete';
+            const mulFixed1to9 = document.getElementById('mulFixed1to9')?.checked ?? true;
+            const activeDans = state.selectedMulDans.length > 0 ? state.selectedMulDans : [2, 3, 4, 5, 6, 7, 8, 9];
 
             const problems = [];
             const usedAnswers = new Set();
@@ -1906,9 +2040,15 @@
                             if (a < b) [a, b] = [b, a];
                             expr = `${a} - ${b}`; answer = a - b;
                         } else if (currentOp === '*') {
-                            const mulMax = Math.min(max, 19);
-                            a = Math.floor(Math.random() * (mulMax - Math.max(1, min) + 1)) + Math.max(1, min);
-                            b = Math.floor(Math.random() * 9) + 1;
+                            const selectedDan = activeDans[Math.floor(Math.random() * activeDans.length)];
+                            a = selectedDan;
+                            if (mulFixed1to9) {
+                                b = Math.floor(Math.random() * 9) + 1;
+                            } else {
+                                const bMin = Math.max(1, Math.min(min, 19));
+                                const bMax = Math.max(bMin, Math.min(max, 19));
+                                b = Math.floor(Math.random() * (bMax - bMin + 1)) + bMin;
+                            }
                             expr = `${a} × ${b}`; answer = a * b;
                         } else if (currentOp === '/') {
                             const divMax = Math.min(max, 15);
@@ -1980,7 +2120,7 @@
                         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
                         body: JSON.stringify({
                             model: 'dall-e-3',
-                            prompt: `${promptText}, flat vector illustration for children, thick black outlines, bright distinct solid colors, simple clean white background, high contrast, no text`,
+                            prompt: `${promptText}, flat vector illustration for children, thick black outlines, bright vivid saturated primary colors, no pastel colors, high contrast, no text`,
                             n: 1, size: '1024x1024', response_format: 'b64_json'
                         })
                     });
@@ -2005,33 +2145,33 @@
         }
 
         // =========================================================================
-        // 고대비 샘플 일러스트 20종 생성기
+        // 3. 기본 제공 고대비 일러스트 20종 (선명하고 밝은 비비드 톤)
         // =========================================================================
         function useBuiltInSample(type) {
             state.selectedSampleId = type;
             renderSampleButtons();
 
             const sampleMap = {
-                apple: { bg: '#FEF3C7', border: '#F59E0B', emoji: '🍎' },
-                banana: { bg: '#EFF6FF', border: '#3B82F6', emoji: '🍌' },
-                strawberry: { bg: '#ECFDF5', border: '#10B981', emoji: '🍓' },
-                watermelon: { bg: '#FEFCE8', border: '#EAB308', emoji: '🍉' },
-                icecream: { bg: '#F5F3FF', border: '#8B5CF6', emoji: '🍦' },
-                cake: { bg: '#FFF1F2', border: '#F43F5E', emoji: '🎂' },
-                puppy: { bg: '#FEF3C7', border: '#D97706', emoji: '🐶' },
-                cat: { bg: '#FFF7ED', border: '#EA580C', emoji: '🐱' },
-                rabbit: { bg: '#FDF2F8', border: '#EC4899', emoji: '🐰' },
-                bear: { bg: '#ECFDF5', border: '#059669', emoji: '🐻' },
-                fish: { bg: '#E0F2FE', border: '#0284C7', emoji: '🐟' },
-                butterfly: { bg: '#FEFCE8', border: '#CA8A04', emoji: '🦋' },
-                dino: { bg: '#F0FDF4', border: '#16A34A', emoji: '🦕' },
-                rocket: { bg: '#1E1B4B', border: '#38BDF8', emoji: '🚀' },
-                car: { bg: '#F0F9FF', border: '#0284C7', emoji: '🚗' },
-                train: { bg: '#FEFCE8', border: '#EAB308', emoji: '🚂' },
-                star: { bg: '#ECFDF5', border: '#10B981', emoji: '⭐' },
-                sun: { bg: '#EFF6FF', border: '#3B82F6', emoji: '☀️' },
-                rainbow: { bg: '#E0F2FE', border: '#0284C7', emoji: '🌈' },
-                house: { bg: '#ECFDF5', border: '#16A34A', emoji: '🏠' }
+                apple:      { bg: '#FACC15', ray: '#FDE047', border: '#DC2626', innerBorder: '#FFFFFF', emoji: '🍎' },
+                banana:     { bg: '#2563EB', ray: '#3B82F6', border: '#FACC15', innerBorder: '#FFFFFF', emoji: '🍌' },
+                strawberry: { bg: '#10B981', ray: '#34D399', border: '#E11D48', innerBorder: '#FFFFFF', emoji: '🍓' },
+                watermelon: { bg: '#F97316', ray: '#FB923C', border: '#15803D', innerBorder: '#FDE047', emoji: '🍉' },
+                icecream:   { bg: '#7C3AED', ray: '#8B5CF6', border: '#F43F5E', innerBorder: '#FDE047', emoji: '🍦' },
+                cake:       { bg: '#EC4899', ray: '#F472B6', border: '#FACC15', innerBorder: '#FFFFFF', emoji: '🎂' },
+                puppy:      { bg: '#0284C7', ray: '#0EA5E9', border: '#F97316', innerBorder: '#FDE047', emoji: '🐶' },
+                cat:        { bg: '#65A30D', ray: '#84CC16', border: '#7C3AED', innerBorder: '#FDE047', emoji: '🐱' },
+                rabbit:     { bg: '#0D9488', ray: '#14B8A6', border: '#DB2777', innerBorder: '#FFFFFF', emoji: '🐰' },
+                bear:       { bg: '#EAB308', ray: '#FACC15', border: '#1D4ED8', innerBorder: '#FFFFFF', emoji: '🐻' },
+                fish:       { bg: '#0369A1', ray: '#0284C7', border: '#F97316', innerBorder: '#38BDF8', emoji: '🐟' },
+                butterfly:  { bg: '#EA580C', ray: '#F97316', border: '#6D28D9', innerBorder: '#FDE047', emoji: '🦋' },
+                dino:       { bg: '#0891B2', ray: '#06B6D4', border: '#16A34A', innerBorder: '#FDE047', emoji: '🦕' },
+                rocket:     { bg: '#1E1B4B', ray: '#312E81', border: '#22D3EE', innerBorder: '#FACC15', emoji: '🚀' },
+                car:        { bg: '#FACC15', ray: '#FEF08A', border: '#EF4444', innerBorder: '#1D4ED8', emoji: '🚗' },
+                train:      { bg: '#16A34A', ray: '#22C55E', border: '#2563EB', innerBorder: '#FACC15', emoji: '🚂' },
+                star:       { bg: '#6D28D9', ray: '#7C3AED', border: '#FACC15', innerBorder: '#FFFFFF', emoji: '⭐' },
+                sun:        { bg: '#2563EB', ray: '#3B82F6', border: '#F97316', innerBorder: '#FACC15', emoji: '☀️' },
+                rainbow:    { bg: '#0284C7', ray: '#38BDF8', border: '#EF4444', innerBorder: '#FACC15', emoji: '🌈' },
+                house:      { bg: '#84CC16', ray: '#A3E635', border: '#DC2626', innerBorder: '#FFFFFF', emoji: '🏠' }
             };
 
             const cfg = sampleMap[type] || sampleMap.rocket;
@@ -2040,22 +2180,48 @@
             canvas.height = 1200;
             const ctx = canvas.getContext('2d');
 
+            // 1. 선명하고 밝은 비비드 배경
             ctx.fillStyle = cfg.bg;
             ctx.fillRect(0, 0, 1200, 1200);
+
+            // 2. 고대비 방사형 광선 패턴 (퍼즐 조각 위치 파악 용이)
+            ctx.save();
+            ctx.translate(600, 600);
+            ctx.fillStyle = cfg.ray;
+            const rayCount = 12;
+            for (let i = 0; i < rayCount; i++) {
+                const a1 = (i * 2 * Math.PI) / rayCount;
+                const a2 = a1 + Math.PI / rayCount;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.arc(0, 0, 900, a1, a2);
+                ctx.closePath();
+                ctx.fill();
+            }
+            ctx.restore();
+
+            // 3. 중앙 고대비 원형 스포트라이트
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+            ctx.beginPath();
+            ctx.arc(600, 600, 440, 0, Math.PI * 2);
+            ctx.fill();
             ctx.strokeStyle = cfg.border;
-            ctx.lineWidth = 34;
-            ctx.strokeRect(17, 17, 1166, 1166);
+            ctx.lineWidth = 22;
+            ctx.stroke();
 
-            // 배경 장식 원
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-            ctx.beginPath(); ctx.arc(240, 240, 110, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.arc(960, 940, 130, 0, Math.PI * 2); ctx.fill();
+            // 4. 외곽 이중 고대비 테두리
+            ctx.strokeStyle = cfg.border;
+            ctx.lineWidth = 42;
+            ctx.strokeRect(21, 21, 1158, 1158);
+            ctx.strokeStyle = cfg.innerBorder;
+            ctx.lineWidth = 10;
+            ctx.strokeRect(46, 46, 1108, 1108);
 
-            // 중앙 대형 고대비 일러스트
-            ctx.font = '760px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+            // 5. 중앙 선명한 대형 메인 일러스트
+            ctx.font = '680px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(cfg.emoji, 600, 620);
+            ctx.fillText(cfg.emoji, 600, 622);
 
             state.imageDataUrl = canvas.toDataURL('image/png');
             state.imageNaturalWidth = 1200;
@@ -2070,9 +2236,9 @@
             canvas.width = 1200;
             canvas.height = 1200;
             const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#FEF9C3';
+            ctx.fillStyle = '#FACC15';
             ctx.fillRect(0, 0, 1200, 1200);
-            const colors = ['#EF4444', '#F97316', '#FACC15', '#22C55E', '#3B82F6', '#8B5CF6'];
+            const colors = ['#EF4444', '#F97316', '#FDE047', '#22C55E', '#2563EB', '#7C3AED'];
             colors.forEach((c, idx) => {
                 ctx.fillStyle = c;
                 ctx.beginPath(); ctx.arc(600, 650, 480 - idx * 60, Math.PI, 0); ctx.fill();
@@ -2115,7 +2281,7 @@
             let maxColsPerRow = refCount === 1 ? 1 : refCount <= 4 ? 2 : refCount <= 9 ? 3 : refCount <= 16 ? 4 : 5;
             const maxRowsNeeded = Math.ceil(refCount / maxColsPerRow);
             const usableW = Math.max(16, cellW - 8);
-            const usableH = Math.max(16, cellH - 8);
+            const usableH = Math.max(14, cellH - 6);
             const baseSize = Math.min((usableW / maxColsPerRow) * 0.78, (usableH / maxRowsNeeded) * 0.78, 46);
             const uniformSize = Math.max(8, Math.round(baseSize * scale));
             return { uniformSize, uniformGap: Math.max(1, Math.round(uniformSize * 0.12)), maxColsPerRow };
@@ -2176,6 +2342,9 @@
             const hideBadgeCircle = document.getElementById('hideBadgeCircle').checked;
             const matchFontScale = (parseInt(document.getElementById('matchFontScale').value) || 100) / 100;
             const arithFontScale = (parseInt(document.getElementById('arithFontScale').value) || 100) / 100;
+            const redBoxScale = (parseInt(document.getElementById('redBoxScale').value) || 100) / 100;
+            const concreteShowAnswerBox = document.getElementById('concreteShowAnswerBox')?.checked ?? true;
+            const concreteBoxScale = (parseInt(document.getElementById('concreteBoxScale')?.value) || 100) / 100;
             const badgeFontScale = (parseInt(document.getElementById('badgeFontScale').value) || 100) / 100;
             const layoutMode = document.getElementById('layoutMode').value;
 
@@ -2201,12 +2370,11 @@
                 const singleNumFontSize = `${singleNumPx}px`;
 
                 const cellPadding = maxDim <= 3 ? '4px 4px 6px 4px' : maxDim === 4 ? '3px 3px 4px 3px' : maxDim === 5 ? '2px 2px 3px 2px' : maxDim <= 7 ? '1px 2px 2px 2px' : '1px 1px 1.5px 1px';
-                const boxWidth = maxDim <= 3 ? '78px' : maxDim === 4 ? '64px' : maxDim === 5 ? '50px' : maxDim === 6 ? '38px' : maxDim === 7 ? '32px' : maxDim === 8 ? '27px' : maxDim === 9 ? '23px' : '20px';
-                const boxHeightNum = maxDim <= 3 ? 66 : maxDim === 4 ? 52 : maxDim === 5 ? 40 : maxDim === 6 ? 30 : maxDim === 7 ? 25 : maxDim === 8 ? 21 : maxDim === 9 ? 18 : 16;
-                const boxHeight = `${boxHeightNum}px`;
+
+                // 사칙연산 빨간 테두리 네모칸 기본 치수
+                const baseBoxWidthNum = maxDim <= 3 ? 78 : maxDim === 4 ? 64 : maxDim === 5 ? 50 : maxDim === 6 ? 38 : maxDim === 7 ? 32 : maxDim === 8 ? 27 : maxDim === 9 ? 23 : 20;
+                const baseBoxHeightNum = maxDim <= 3 ? 66 : maxDim === 4 ? 52 : maxDim === 5 ? 40 : maxDim === 6 ? 30 : maxDim === 7 ? 25 : maxDim === 8 ? 21 : maxDim === 9 ? 18 : 16;
                 const eqFontSize = maxDim <= 3 ? '22px' : maxDim === 4 ? '18px' : maxDim === 5 ? '14px' : maxDim === 6 ? '11px' : maxDim === 7 ? '9.5px' : maxDim === 8 ? '8.5px' : '7.5px';
-                const boxAnswerFontPx = Math.max(9, Math.floor(boxHeightNum * 0.78));
-                const boxAnswerFontSize = `${boxAnswerFontPx}px`;
 
                 const isCornerPos = state.badgePosition !== 'center';
                 const baseBadgeSizePx = isCornerPos
@@ -2285,7 +2453,34 @@
                 };
 
                 const buildProblemGrid = (widthPx, heightPx) => {
-                    const uniformConcreteMetrics = calcUniformConcreteEmojiMetrics(uniformConcreteRefCount, widthPx / state.cols, heightPx / state.rows, matchFontScale);
+                    const cellW = widthPx / state.cols;
+                    const cellH = heightPx / state.rows;
+
+                    // 사칙연산용 빨간 네모칸 치수 계산 (사용자 배율 적용 + 격자 안전 클램핑)
+                    const arithBoxW = Math.min(Math.floor(cellW * 0.72), Math.max(16, Math.round(baseBoxWidthNum * redBoxScale)));
+                    const arithBoxH = Math.min(Math.floor(cellH * 0.56), Math.max(14, Math.round(baseBoxHeightNum * redBoxScale)));
+                    const arithBoxWidthStr = `${arithBoxW}px`;
+                    const arithBoxHeightStr = `${arithBoxH}px`;
+                    const arithAnswerFontPx = Math.max(9, Math.floor(arithBoxH * 0.76));
+                    const arithAnswerFontSize = `${arithAnswerFontPx}px`;
+
+                    // 구체물 숫자 쓰기 칸(빨간 네모) 치수 계산
+                    const baseConcreteBoxW = maxDim <= 3 ? 64 : maxDim === 4 ? 52 : maxDim === 5 ? 42 : maxDim === 6 ? 34 : maxDim <= 8 ? 26 : 20;
+                    const baseConcreteBoxH = maxDim <= 3 ? 46 : maxDim === 4 ? 38 : maxDim === 5 ? 30 : maxDim === 6 ? 24 : maxDim <= 8 ? 19 : 15;
+                    const concreteBoxW = Math.min(Math.floor(cellW * 0.74), Math.max(16, Math.round(baseConcreteBoxW * concreteBoxScale)));
+                    const concreteBoxH = Math.min(Math.floor(cellH * 0.46), Math.max(14, Math.round(baseConcreteBoxH * concreteBoxScale)));
+                    const concreteAnswerFontPx = Math.max(9, Math.floor(concreteBoxH * 0.76));
+                    const concreteAnswerFontSize = `${concreteAnswerFontPx}px`;
+
+                    // 구체물 이모지 영역의 가용 높이 계산 (숫자 쓰기 칸이 켜져 있으면 하단 공간 확보)
+                    const reservedBottomForConcrete = concreteShowAnswerBox ? (concreteBoxH + 8) : 0;
+                    const uniformConcreteMetrics = calcUniformConcreteEmojiMetrics(
+                        uniformConcreteRefCount,
+                        cellW,
+                        Math.max(18, cellH - reservedBottomForConcrete),
+                        matchFontScale
+                    );
+
                     let cellsHtml = '';
 
                     state.problems.forEach((p, idx) => {
@@ -2297,13 +2492,47 @@
                         if (p.isMatchOnly) {
                             if (state.matchDisplayType === 'concrete') {
                                 const emojisContent = buildConcreteEmojisHtml(p.answer, p.emoji, uniformConcreteMetrics);
-                                const answerCornerBadge = teacherAnswerMode
-                                    ? `<span class="absolute bottom-1 right-1 bg-white/95 border border-black rounded px-1.5 text-xs font-black text-red-600 z-10">${p.answer}개</span>`
-                                    : '';
 
-                                cellsHtml += puzzleImagePreviewMode
-                                    ? `<div class="problem-cell problem-cell-match editable-grid-target" title="클릭하여 개수 직접 수정" onclick="startInlineCellEdit(event, this, ${idx}, 'answer')">${bgPieceHtml}<div class="puzzle-preview-overlay justify-center">${emojisContent}${answerCornerBadge}</div></div>`
-                                    : `<div class="problem-cell problem-cell-match editable-grid-target" title="클릭하여 개수 직접 수정" onclick="startInlineCellEdit(event, this, ${idx}, 'answer')">${emojisContent}${answerCornerBadge}</div>`;
+                                if (concreteShowAnswerBox) {
+                                    // 구체물 + 하단 빨간 숫자 쓰기 칸
+                                    let concreteBoxInner = '';
+                                    if (teacherAnswerMode) {
+                                        concreteBoxInner = dottedTraceMode
+                                            ? renderTraceableTextHtml(String(p.answer), concreteAnswerFontPx, true, 'dotted-trace-text')
+                                            : `<span class="text-red-600 font-black">${p.answer}</span>`;
+                                    }
+                                    const concreteBoxHtml = `
+                                        <div class="answer-write-row" style="padding-bottom: 4px;">
+                                            <div class="red-answer-box editable-grid-target"
+                                                 title="클릭하여 구체물 개수 직접 수정"
+                                                 onclick="startInlineCellEdit(event, this, ${idx}, 'answer')"
+                                                 style="width:${concreteBoxW}px;height:${concreteBoxH}px;font-size:${concreteAnswerFontSize};">
+                                                ${concreteBoxInner}
+                                            </div>
+                                        </div>
+                                    `;
+
+                                    const topEmojiArea = `
+                                        <div class="flex-1 w-full flex items-center justify-center overflow-hidden editable-grid-target"
+                                             title="클릭하여 구체물 개수 직접 수정"
+                                             onclick="startInlineCellEdit(event, this, ${idx}, 'answer')">
+                                            ${emojisContent}
+                                        </div>
+                                    `;
+
+                                    cellsHtml += puzzleImagePreviewMode
+                                        ? `<div class="problem-cell" style="padding:2px;">${bgPieceHtml}<div class="puzzle-preview-overlay" style="padding:2px;">${topEmojiArea}${concreteBoxHtml}</div></div>`
+                                        : `<div class="problem-cell" style="padding:2px;">${topEmojiArea}${concreteBoxHtml}</div>`;
+                                } else {
+                                    // 숫자 쓰기 칸 비표시 시 기존 전체 칸 구체물 렌더링
+                                    const answerCornerBadge = teacherAnswerMode
+                                        ? `<span class="absolute bottom-1 right-1 bg-white/95 border border-black rounded px-1.5 text-xs font-black text-red-600 z-10">${p.answer}개</span>`
+                                        : '';
+
+                                    cellsHtml += puzzleImagePreviewMode
+                                        ? `<div class="problem-cell problem-cell-match editable-grid-target" title="클릭하여 개수 직접 수정" onclick="startInlineCellEdit(event, this, ${idx}, 'answer')">${bgPieceHtml}<div class="puzzle-preview-overlay justify-center">${emojisContent}${answerCornerBadge}</div></div>`
+                                        : `<div class="problem-cell problem-cell-match editable-grid-target" title="클릭하여 개수 직접 수정" onclick="startInlineCellEdit(event, this, ${idx}, 'answer')">${emojisContent}${answerCornerBadge}</div>`;
+                                }
                             } else {
                                 const numDisplayHtml = matchTraceMode
                                     ? renderTraceableTextHtml(p.expr, singleNumPx, dottedMatchTraceMode, 'dotted-trace-text-large')
@@ -2317,11 +2546,11 @@
                                     : `<div class="problem-cell problem-cell-match editable-grid-target" style="font-size:${singleNumFontSize};" title="클릭하여 숫자 직접 수정" onclick="startInlineCellEdit(event, this, ${idx}, 'answer')">${numDisplayHtml}${answerCornerBadge}</div>`;
                             }
                         } else {
-                            let answerBoxHtml = `<div class="red-answer-box editable-grid-target" title="클릭하여 정답 숫자 직접 수정" onclick="startInlineCellEdit(event, this, ${idx}, 'answer')" style="width:${boxWidth};height:${boxHeight};"></div>`;
+                            let answerBoxHtml = `<div class="red-answer-box editable-grid-target" title="클릭하여 정답 숫자 직접 수정" onclick="startInlineCellEdit(event, this, ${idx}, 'answer')" style="width:${arithBoxWidthStr};height:${arithBoxHeightStr};"></div>`;
                             if (teacherAnswerMode) {
                                 answerBoxHtml = dottedTraceMode
-                                    ? `<div class="red-answer-box editable-grid-target" title="클릭하여 정답 숫자 직접 수정" onclick="startInlineCellEdit(event, this, ${idx}, 'answer')" style="width:${boxWidth};height:${boxHeight};font-size:${boxAnswerFontSize};">${renderTraceableTextHtml(String(p.answer), boxAnswerFontPx, true, 'dotted-trace-text')}</div>`
-                                    : `<div class="red-answer-box text-red-600 font-black editable-grid-target" title="클릭하여 정답 숫자 직접 수정" onclick="startInlineCellEdit(event, this, ${idx}, 'answer')" style="width:${boxWidth};height:${boxHeight};font-size:${boxAnswerFontSize};">${p.answer}</div>`;
+                                    ? `<div class="red-answer-box editable-grid-target" title="클릭하여 정답 숫자 직접 수정" onclick="startInlineCellEdit(event, this, ${idx}, 'answer')" style="width:${arithBoxWidthStr};height:${arithBoxHeightStr};font-size:${arithAnswerFontSize};">${renderTraceableTextHtml(String(p.answer), arithAnswerFontPx, true, 'dotted-trace-text')}</div>`
+                                    : `<div class="red-answer-box text-red-600 font-black editable-grid-target" title="클릭하여 정답 숫자 직접 수정" onclick="startInlineCellEdit(event, this, ${idx}, 'answer')" style="width:${arithBoxWidthStr};height:${arithBoxHeightStr};font-size:${arithAnswerFontSize};">${p.answer}</div>`;
                             }
 
                             cellsHtml += puzzleImagePreviewMode
