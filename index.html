@@ -43,7 +43,7 @@
             -moz-appearance: textfield;
         }
 
-        /* A4 용지 기본 규격 */
+        /* A4 용지 기본 규격 (격자가 최대한 꽉 차도록 여백 최소화) */
         .a4-page {
             background: white;
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
@@ -58,13 +58,13 @@
         .a4-portrait {
             width: 210mm;
             height: 297mm;
-            padding: 10mm 14mm;
+            padding: 6mm 8mm;
         }
 
         .a4-landscape {
             width: 297mm;
             height: 210mm;
-            padding: 10mm 14mm;
+            padding: 6mm 8mm;
         }
 
         @media print {
@@ -80,13 +80,14 @@
         .worksheet-fancy-header {
             width: 100%;
             border-bottom: 1.8px solid #d1d5db;
-            padding-bottom: 10px;
-            margin-bottom: 10px;
+            padding-bottom: 6px;
+            margin-bottom: 6px;
             display: flex;
             align-items: flex-end;
             justify-content: space-between;
             gap: 12px;
             box-sizing: border-box;
+            flex-shrink: 0;
         }
 
         .worksheet-fancy-header.has-guide-below {
@@ -157,8 +158,9 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 12px;
+            gap: 10px;
             box-sizing: border-box;
+            flex-shrink: 0;
         }
 
         /* 문제 풀이 방법 안내 왼쪽에 배치되는 선생님 캐릭터 (좌우 반전 적용) */
@@ -180,10 +182,10 @@
             transform: scaleX(-1);
         }
 
-        /* 실선과 격자 문제 사이 정중앙에 배치되는 풀이 방법 안내 배너 (부드럽고 편안한 글자체, 70% 크기) */
+        /* 실선과 격자 문제 사이 정중앙에 배치되는 풀이 방법 안내 배너 */
         .solve-guide-banner {
-            width: 80%;
-            max-width: 80%;
+            width: 82%;
+            max-width: 82%;
             background-color: #fffbeb;
             border: 2px solid #f59e0b;
             border-radius: 14px;
@@ -191,7 +193,7 @@
             font-family: 'NanumSquareRound', 'Gowun Dodum', 'Noto Sans KR', sans-serif;
             color: #1f2937;
             font-weight: 700;
-            line-height: 1.55;
+            line-height: 1.48;
             letter-spacing: -0.15px;
             text-align: left;
             word-break: keep-all;
@@ -221,8 +223,8 @@
         /* 보조 위치용 선생님 마스코트 (안내 문구 미표시 시 좌우 반전 적용) */
         .teacher-corner-mascot {
             position: absolute;
-            right: 5mm;
-            bottom: 4mm;
+            right: 4mm;
+            bottom: 3mm;
             pointer-events: none;
             z-index: 20;
             display: flex;
@@ -3095,18 +3097,17 @@
                     matchTraceMode
                 );
 
-                // 선생님 캐릭터(왼쪽, 좌우반전) + 문제 풀이 방법 안내 배너(부드러운 글자체, 70% 크기, 핵심단어 1회 강조)
+                // 선생님 캐릭터(왼쪽, 좌우반전) + 문제 풀이 방법 안내 배너
                 const buildSolveGuideWithLeftMascotHtml = (compact = false) => {
                     if (!showSolveGuide) return '';
 
-                    // 이전 26px / 18px 의 70% 크기 적용
-                    const baseGuideFontPx = compact ? 12.6 : 18.2;
-                    const padClass = compact ? 'px-3.5 py-1.5' : 'px-4 py-2.5';
+                    const baseGuideFontPx = compact ? 12.6 : 17.5;
+                    const padClass = compact ? 'px-3 py-1' : 'px-4 py-2';
                     const highlightedGuideHtml = formatSolveGuideWithKeywordHighlights(solveGuideText);
 
                     let leftMascotHtml = '';
                     if (showTeacherMascot) {
-                        const baseMascotPx = compact ? 64 : 88;
+                        const baseMascotPx = compact ? 54 : 74;
                         const mascotSize = Math.round(baseMascotPx * mascotScale);
                         leftMascotHtml = `
                             <div class="guide-left-mascot" style="width:${mascotSize}px;height:${mascotSize}px;">
@@ -3128,7 +3129,7 @@
                 // 안내 문구가 꺼져 있을 때만 우측 하단에 보조 표시되는 선생님 캐릭터
                 const buildFallbackCornerMascotHtml = () => {
                     if (!showTeacherMascot || showSolveGuide) return '';
-                    const size = Math.round(98 * mascotScale);
+                    const size = Math.round(92 * mascotScale);
                     return `<div class="teacher-corner-mascot" style="width:${size}px;height:${size}px;">${getTeacherMascotInnerHtml()}</div>`;
                 };
 
@@ -3171,11 +3172,11 @@
                     const topicEmoji = isConcreteMode ? '🍎' : (isAllMatchMode ? '🔢' : '🧩');
 
                     const leftBrandHtml = showTitle
-                        ? `<div class="flex flex-col items-start justify-end min-w-0 gap-2">
-                               <div class="header-brand-title text-[26px] font-black truncate">${buildColorfulTitleHtml(rawTitle)}</div>
+                        ? `<div class="flex flex-col items-start justify-end min-w-0 gap-1.5">
+                               <div class="header-brand-title text-[25px] font-black truncate">${buildColorfulTitleHtml(rawTitle)}</div>
                                <div class="flex items-center flex-wrap gap-2">
-                                   <span class="header-yellow-badge px-3 py-1.5 text-[13px] tracking-tight">${state.cols}×${state.rows} 퍼즐</span>
-                                   <span class="header-topic-pill px-3 py-1.5 text-[13px] tracking-tight"><span>${topicEmoji}</span><span>${topicCategoryText}</span></span>
+                                   <span class="header-yellow-badge px-3 py-1 text-[13px] tracking-tight">${state.cols}×${state.rows} 퍼즐</span>
+                                   <span class="header-topic-pill px-3 py-1 text-[13px] tracking-tight"><span>${topicEmoji}</span><span>${topicCategoryText}</span></span>
                                    ${modeBadgeHtml}
                                </div>
                            </div>`
@@ -3289,7 +3290,7 @@
                         }
                     });
 
-                    return `<div style="width:${widthPx}px;height:${heightPx}px;display:grid;grid-template-columns:repeat(${state.cols},1fr);grid-template-rows:repeat(${state.rows},1fr);border:3px solid #111827;">${cellsHtml}</div>`;
+                    return `<div style="width:${widthPx}px;height:${heightPx}px;display:grid;grid-template-columns:repeat(${state.cols},1fr);grid-template-rows:repeat(${state.rows},1fr);border:3px solid #111827;box-sizing:border-box;">${cellsHtml}</div>`;
                 };
 
                 const buildPiecesGrid = (widthPx, heightPx) => {
@@ -3316,88 +3317,110 @@
                     return `<div class="pieces-grid-wrapper" style="width:${widthPx}px;height:${heightPx}px;display:grid;grid-template-columns:repeat(${state.cols},1fr);grid-template-rows:repeat(${state.rows},1fr);gap:0px;">${piecesHtml}</div>`;
                 };
 
-                // keepSquareCells 해제 시(기본값) 전체 격자 크기를 3×4일 때의 크기(effectiveAspectCols : effectiveAspectRows)와 동일하게 고정
+                // 비율에 맞춰 주어진 최대 가용 가로·세로 공간에 최대한 꽉 차게 계산
                 const fitBox = (maxW, maxH) => {
                     const ratio = effectiveAspectCols / effectiveAspectRows;
-                    let w = maxW, h = w / ratio;
-                    if (h > maxH) { h = maxH; w = h * ratio; }
-                    return { w: Math.max(120, Math.floor(w)), h: Math.max(120, Math.floor(h)) };
+                    let w = maxW;
+                    let h = w / ratio;
+                    if (h > maxH) {
+                        h = maxH;
+                        w = h * ratio;
+                    }
+                    return {
+                        w: Math.max(120, Math.floor(w)),
+                        h: Math.max(120, Math.floor(h))
+                    };
                 };
 
-                const activeInfoRows = (showDateInfo ? 1 : 0) + (showNameInfo ? 1 : 0);
-                const extraHeaderSpace = showAnyInfo ? Math.max(0, Math.round((infoFontScale - 1.2) * (activeInfoRows === 2 ? 26 : 14))) : 0;
-                const extraGuideSpace = showSolveGuide ? 108 : 0;
+                // 실제 DOM 슬롯 크기를 측정하여 여백을 남기지 않고 격자 크기를 최대한 꽉 채움
+                const measureAndFillSlot = (pageEl, slotEl, renderFn, extraDeductW = 0, extraDeductH = 0) => {
+                    const rect = slotEl.getBoundingClientRect();
+                    const availW = Math.max(140, Math.floor(rect.width - extraDeductW));
+                    const availH = Math.max(140, Math.floor(rect.height - extraDeductH));
+                    const box = fitBox(availW, availH);
+                    renderFn(box);
+                };
 
                 if (layoutMode === '1page-vertical') {
                     const page = document.createElement('div');
                     page.className = 'a4-page a4-portrait justify-between';
-                    const sameBox = fitBox(595, 396 - Math.floor(extraHeaderSpace / 2) - (showSolveGuide ? 38 : 0));
                     page.innerHTML = `
-                        <div class="flex-1 flex flex-col justify-between pb-1">
-                            ${buildHeader(showSolveGuide)}
-                            ${showSolveGuide
-                                ? `<div class="flex-1 w-full flex items-center justify-center py-1">${buildSolveGuideWithLeftMascotHtml(true)}</div>`
-                                : `<span class="text-xs font-extrabold text-gray-700 mb-1 self-start">[붙이는 곳]</span>`
-                            }
-                            <div class="flex items-center justify-center">
-                                ${buildProblemGrid(sameBox.w, sameBox.h)}
-                            </div>
+                        ${buildHeader(showSolveGuide)}
+                        ${showSolveGuide
+                            ? `<div class="w-full py-1 shrink-0">${buildSolveGuideWithLeftMascotHtml(true)}</div>`
+                            : `<span class="text-xs font-extrabold text-gray-700 mb-0.5 self-start shrink-0">[붙이는 곳]</span>`
+                        }
+                        <div id="vTopSlot" class="flex-1 w-full min-h-0 flex items-center justify-center"></div>
+                        <div class="border-t-2 border-dashed border-gray-400 pt-1.5 mt-1.5 w-full flex items-center justify-between text-xs font-extrabold text-gray-700 mb-1 shrink-0">
+                            <span>✂️ [오리는 곳] 점선을 따라 한 번에 쭉 오려주세요.</span>
+                            <span class="text-[11px] font-normal text-gray-500">* 테두리선을 한 번만 자르면 모든 조각이 분리됩니다.</span>
                         </div>
-                        <div class="border-t-2 border-dashed border-gray-400 pt-2 mt-1 flex flex-col items-center">
-                            <div class="w-full flex items-center justify-between text-xs font-extrabold text-gray-700 mb-1">
-                                <span>✂️ [오리는 곳] 점선을 따라 한 번에 쭉 오려주세요.</span>
-                                <span class="text-[11px] font-normal text-gray-500">* 테두리선을 한 번만 자르면 모든 조각이 분리됩니다.</span>
-                            </div>
-                            ${buildPiecesGrid(sameBox.w, sameBox.h)}
-                        </div>
+                        <div id="vBottomSlot" class="flex-1 w-full min-h-0 flex items-center justify-center"></div>
                         ${buildFallbackCornerMascotHtml()}
                     `;
                     container.appendChild(page);
+
+                    const topSlot = page.querySelector('#vTopSlot');
+                    const bottomSlot = page.querySelector('#vBottomSlot');
+                    const topRect = topSlot.getBoundingClientRect();
+                    const botRect = bottomSlot.getBoundingClientRect();
+                    const minH = Math.min(topRect.height, botRect.height);
+                    const sameBox = fitBox(Math.floor(topRect.width - 2), Math.floor(minH - 2));
+
+                    topSlot.innerHTML = buildProblemGrid(sameBox.w, sameBox.h);
+                    bottomSlot.innerHTML = buildPiecesGrid(sameBox.w, sameBox.h);
+
                 } else if (layoutMode === '1page-horizontal') {
                     const page = document.createElement('div');
                     page.className = 'a4-page a4-landscape justify-between';
-                    const box = fitBox(455, 515 - extraHeaderSpace - (showSolveGuide ? 52 : 0));
                     page.innerHTML = `
                         ${buildHeader(showSolveGuide)}
-                        <div class="flex-1 flex flex-col justify-between pb-1">
-                            ${showSolveGuide
-                                ? `<div class="flex-1 w-full flex items-center justify-center py-1">${buildSolveGuideWithLeftMascotHtml(true)}</div>`
-                                : ''
-                            }
-                            <div class="flex items-center justify-around gap-4">
-                                <div class="flex flex-col items-center">
-                                    ${!showSolveGuide
-                                        ? `<span class="text-xs font-extrabold text-gray-800 mb-1.5 bg-gray-100 px-3 py-0.5 rounded-full">1단계: ${isConcreteMode ? '그림 개수 세어 붙이는 곳' : (isAllMatchMode ? '숫자 보고 붙이는 곳' : '문제 풀고 붙이는 곳')}</span>`
-                                        : ''
-                                    }
-                                    ${buildProblemGrid(box.w, box.h)}
-                                </div>
-                                <div class="h-full border-l-2 border-dashed border-gray-400 mx-1"></div>
-                                <div class="flex flex-col items-center">
-                                    ${!showSolveGuide
-                                        ? `<span class="text-xs font-extrabold text-gray-800 mb-1.5 bg-gray-100 px-3 py-0.5 rounded-full">✂️ 2단계: 점선 따라 한 번에 오리는 곳</span>`
-                                        : ''
-                                    }
-                                    ${buildPiecesGrid(box.w, box.h)}
-                                </div>
-                            </div>
-                        </div>
+                        ${showSolveGuide
+                            ? `<div class="w-full py-1 shrink-0">${buildSolveGuideWithLeftMascotHtml(true)}</div>`
+                            : ''
+                        }
+                        <div id="hMainSlot" class="flex-1 w-full min-h-0 flex items-center justify-around gap-3 pt-1"></div>
                         ${buildFallbackCornerMascotHtml()}
                     `;
                     container.appendChild(page);
-                } else {
-                    const box = fitBox(630, 825 - extraHeaderSpace - extraGuideSpace);
-                    const page1 = document.createElement('div');
-                    page1.className = 'a4-page a4-portrait';
-                    page1.innerHTML = `
-                        ${buildHeader(showSolveGuide)}
-                        <div class="flex-1 flex flex-col items-center ${showSolveGuide ? 'justify-between pb-2' : 'justify-center'}">
-                            ${showSolveGuide
-                                ? `<div class="flex-1 w-full flex items-center justify-center py-1">${buildSolveGuideWithLeftMascotHtml(false)}</div>`
+
+                    const mainSlot = page.querySelector('#hMainSlot');
+                    const labelDeductH = !showSolveGuide ? 26 : 2;
+                    // 좌우 2단 분할이므로 가용 폭에서 중앙 구분선(24px) 제외 후 절반씩 최대 할당
+                    const slotRect = mainSlot.getBoundingClientRect();
+                    const singleColW = Math.floor((slotRect.width - 28) / 2);
+                    const singleColH = Math.floor(slotRect.height - labelDeductH);
+                    const box = fitBox(singleColW, singleColH);
+
+                    mainSlot.innerHTML = `
+                        <div class="flex flex-col items-center justify-center">
+                            ${!showSolveGuide
+                                ? `<span class="text-xs font-extrabold text-gray-800 mb-1 bg-gray-100 px-3 py-0.5 rounded-full">1단계: ${isConcreteMode ? '그림 개수 세어 붙이는 곳' : (isAllMatchMode ? '숫자 보고 붙이는 곳' : '문제 풀고 붙이는 곳')}</span>`
                                 : ''
                             }
                             ${buildProblemGrid(box.w, box.h)}
                         </div>
+                        <div class="h-full border-l-2 border-dashed border-gray-400"></div>
+                        <div class="flex flex-col items-center justify-center">
+                            ${!showSolveGuide
+                                ? `<span class="text-xs font-extrabold text-gray-800 mb-1 bg-gray-100 px-3 py-0.5 rounded-full">✂️ 2단계: 점선 따라 한 번에 오리는 곳</span>`
+                                : ''
+                            }
+                            ${buildPiecesGrid(box.w, box.h)}
+                        </div>
+                    `;
+
+                } else {
+                    // 2페이지 분리 인쇄 (기본값): 문제판과 조각판 모두 가용 공간 전체에 최대한 꽉 차게 생성
+                    const page1 = document.createElement('div');
+                    page1.className = 'a4-page a4-portrait';
+                    page1.innerHTML = `
+                        ${buildHeader(showSolveGuide)}
+                        ${showSolveGuide
+                            ? `<div class="w-full py-1.5 shrink-0">${buildSolveGuideWithLeftMascotHtml(false)}</div>`
+                            : ''
+                        }
+                        <div id="p1GridSlot" class="flex-1 w-full min-h-0 flex items-center justify-center pt-1"></div>
                         ${buildFallbackCornerMascotHtml()}
                     `;
 
@@ -3410,11 +3433,22 @@
                             </div>
                             <span class="header-yellow-badge px-2.5 py-0.5 text-xs font-black">2 / 2 쪽</span>
                         </div>
-                        <div class="flex-1 flex flex-col items-center justify-center">${buildPiecesGrid(box.w, box.h)}</div>
+                        <div id="p2GridSlot" class="flex-1 w-full min-h-0 flex items-center justify-center pt-1"></div>
                         ${buildFallbackCornerMascotHtml()}
                     `;
+
                     container.appendChild(page1);
                     container.appendChild(page2);
+
+                    const p1Slot = page1.querySelector('#p1GridSlot');
+                    const p2Slot = page2.querySelector('#p2GridSlot');
+
+                    // 1쪽 문제판과 2쪽 퍼즐 조각판이 서로 정확히 맞물려 오려 붙일 수 있도록
+                    // 1쪽에서 확보 가능한 최대 크기를 기준으로 양쪽 모두 최대 크기로 동일하게 생성
+                    measureAndFillSlot(page1, p1Slot, (box) => {
+                        p1Slot.innerHTML = buildProblemGrid(box.w, box.h);
+                        p2Slot.innerHTML = buildPiecesGrid(box.w, box.h);
+                    }, 2, 2);
                 }
             });
         }
